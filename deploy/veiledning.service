@@ -1,0 +1,19 @@
+[Unit]
+Description=Veiledning API
+After=network.target mariadb.service
+Requires=mariadb.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/yrkesveiledning/backend
+Environment=NODE_ENV=production
+EnvironmentFile=/etc/veiledning.env
+ExecStart=/usr/bin/node /opt/yrkesveiledning/backend/src/server.mjs
+DynamicUser=yes
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

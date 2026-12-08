@@ -1,0 +1,14 @@
+{
+  "name": "yrkesveiledning",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": ["frontend", "backend"],
+  "engines": {"node": ">=24"},
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run build -w frontend",
+    "check": "npm run check -w frontend && npm run check -w backend",
+    "start": "npm run start -w backend",
+    "hash-password": "node scripts/hash-password.mjs"
+  }
+}
