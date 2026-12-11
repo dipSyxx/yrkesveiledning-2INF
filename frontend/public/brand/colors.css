@@ -1,0 +1,12 @@
+:root {
+  /* Innlandet fylkeskommune, designmanual side 16 */
+  --brand-green: #009d4f;
+  --brand-dark: #005850;
+  --surface: #fff;
+  --ink: #3d4543;
+  --line: #cfd2d3;
+  --muted: color-mix(in srgb, #6f7271 75%, var(--ink));
+  --canvas: color-mix(in srgb, var(--line) 20%, var(--surface));
+  --soft: color-mix(in srgb, var(--brand-green) 9%, var(--surface));
+  --brand-hover: color-mix(in srgb, var(--brand-dark) 82%, var(--ink));
+}

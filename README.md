@@ -21,10 +21,13 @@ npm run build
 | Mappe | Innhold |
 |---|---|
 | `frontend/src` | React-sider, TypeScript og CSS |
+| `frontend/public/brand` | Skolens logo og felles profilfarger |
 | `frontend/public/velkommen` | Den statiske velkomstsiden |
 | `backend/src` | Express, økter for rådgivere og tilgang til databasen |
 | `database` | MariaDB-skjema |
 | `deploy` | Konfigurasjon for Apache og systemd |
+
+Logoen er hentet fra [Hamar katedralskoles nettsted](https://www.hamar-katedral.vgs.no/). Grønn (`#009D4F`), mørk grønn (`#005850`) og gråtonene følger [Innlandet fylkeskommunes designmanual, side 16](https://innlandetfylke.no/_f/p1/i48f516d6-f358-428c-a673-9c67c1f4ee0c/designmanual_innlandet_fylkeskommune_august_2022_lav_opplosning.pdf#page=16).
 
 ## Installer på den nye Ubuntu-VM-en
 

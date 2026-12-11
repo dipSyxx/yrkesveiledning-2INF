@@ -1,7 +1,7 @@
 import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/newsreader';
 import '@fontsource-variable/newsreader/wght-italic.css';
-import { Compass, LockKeyhole } from 'lucide-react';
+import { LockKeyhole } from 'lucide-react';
 import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
@@ -34,8 +34,8 @@ function App() {
       <header className="site-header">
         <div className="wrap header-inner">
           <Link className="brand" to="/">
-            <span className="brand-mark"><Compass size={24} /></span>
-            <span>Karriereveiledning<small>Hamar katedralskole</small></span>
+            <img src="/brand/hamar-katedralskole.svg" alt="Hamar katedralskole" width="176" height="62" />
+            <span className="brand-title">Karriereveiledning</span>
           </Link>
           <nav aria-label="Hovedmeny">
             <NavLink to="/" end>Forside</NavLink>
