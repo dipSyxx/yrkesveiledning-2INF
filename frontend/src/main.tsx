@@ -6,9 +6,10 @@ import { LazyMotion, domAnimation } from 'motion/react';
 import * as m from 'motion/react-m';
 import { useEffectEvent, useLayoutEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
+import { BrowserRouter, Link, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { AdvisorOffice } from './AdvisorOffice';
 import { Home, Resources } from './Home';
+import { PrimaryNavigation } from './PrimaryNavigation';
 import { RequestForm } from './RequestForm';
 import { schoolPage } from './content';
 import { useEntrances } from './motion';
@@ -64,11 +65,7 @@ function App() {
             <img src="/brand/hamar-katedralskole.svg" alt="Hamar katedralskole" width="176" height="62" />
             <span className="brand-title">Karriereveiledning</span>
           </Link>
-          <nav aria-label="Hovedmeny">
-            <NavLink to="/" end>Forside</NavLink>
-            <NavLink to="/ressurser">Ressurser</NavLink>
-            <NavLink className="button secondary nav-action" to="/veiledning">Be om veiledning</NavLink>
-          </nav>
+          <PrimaryNavigation />
         </div>
       </header>
       <main id="main" tabIndex={-1}>
