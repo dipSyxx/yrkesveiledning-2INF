@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
+import advisors from '../../shared/advisors.json' with { type: 'json' };
 import { advisorAuth, hashPassword } from './auth.mjs';
 import { openDatabase } from './database.mjs';
 
@@ -8,18 +9,47 @@ const env = process.env;
 const demo = process.argv.includes('--demo');
 const port = Number(env.API_PORT || 3001);
 const origin = new URL(demo ? 'http://127.0.0.1:5173' : env.APP_ORIGIN);
+const advisorIds = new Set(advisors.map(({ id }) => id));
 if (!['http:', 'https:'].includes(origin.protocol)) throw new Error('APP_ORIGIN må være en HTTP(S)-adresse.');
 if (!demo && (!env.DB_USER || !env.DB_PASSWORD || !env.ADVISOR_USERNAME || !env.ADVISOR_PASSWORD_HASH)) {
   throw new Error('Angi DB_USER, DB_PASSWORD, ADVISOR_USERNAME og ADVISOR_PASSWORD_HASH.');
 }
 
-const username = demo ? 'radgiver' : env.ADVISOR_USERNAME;
-const demoPassword = demo ? randomBytes(12).toString('base64url') : undefined;
-const auth = advisorAuth({
-  username,
-  passwordHash: demo ? await hashPassword(demoPassword) : env.ADVISOR_PASSWORD_HASH,
-  secure: origin.protocol === 'https:',
-});
+function readAdvisorAccounts() {
+  let accounts;
+  try {
+    accounts = JSON.parse(env.ADVISOR_ACCOUNTS_JSON || '[]');
+  } catch {
+    throw new Error('ADVISOR_ACCOUNTS_JSON må være gyldig JSON.');
+  }
+
+  const usernames = new Set([env.ADVISOR_USERNAME]);
+  const assignedIds = new Set();
+  if (!Array.isArray(accounts) || accounts.length !== advisorIds.size) {
+    throw new Error('ADVISOR_ACCOUNTS_JSON må inneholde én konto per rådgiver.');
+  }
+  for (const account of accounts) {
+    if (!account || typeof account.username !== 'string' || !/^[a-zA-Z0-9._-]{1,64}$/.test(account.username)
+      || usernames.has(account.username) || !advisorIds.has(account.radgiverId) || assignedIds.has(account.radgiverId)) {
+      throw new Error('ADVISOR_ACCOUNTS_JSON må ha unike brukernavn og én konto per kjent rådgiver.');
+    }
+    usernames.add(account.username);
+    assignedIds.add(account.radgiverId);
+  }
+  return accounts;
+}
+
+const demoAccounts = demo
+  ? [{ username: 'radgiver', radgiverId: null }, ...advisors.map(({ id }) => ({
+    username: id, radgiverId: id,
+  }))].map((account) => ({ ...account, password: randomBytes(12).toString('base64url') }))
+  : [];
+const accounts = demo
+  ? await Promise.all(demoAccounts.map(async ({ username, radgiverId, password }) => ({
+    username, radgiverId, passwordHash: await hashPassword(password),
+  })))
+  : [{ username: env.ADVISOR_USERNAME, passwordHash: env.ADVISOR_PASSWORD_HASH, radgiverId: null }, ...readAdvisorAccounts()];
+const auth = advisorAuth({ accounts, secure: origin.protocol === 'https:' });
 const db = await openDatabase({ demo, env });
 const categories = new Set(['Utdanningsvalg', 'Yrkesvalg', 'Søknad og frister', 'Annet']);
 const emailPattern = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/u;
@@ -52,7 +82,7 @@ function limiter(limit, message, skipSuccessfulRequests = false) {
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.post('/api/foresporsler', limiter(30, 'For mange forsøk. Prøv igjen om litt.'), async (req, res) => {
-  const { navn: rawName, epost: rawEmail, kategori } = req.body ?? {};
+  const { navn: rawName, epost: rawEmail, kategori, radgiverId = null, melding: rawMessage = null } = req.body ?? {};
   const navn = typeof rawName === 'string' ? rawName.trim() : '';
   const epost = typeof rawEmail === 'string' ? rawEmail.trim() : '';
   if (!navn || navn.length > 100 || /[\p{Cc}]/u.test(navn)) {
@@ -64,10 +94,23 @@ app.post('/api/foresporsler', limiter(30, 'For mange forsøk. Prøv igjen om lit
   if (!categories.has(kategori)) {
     return res.status(422).json({ error: 'Velg en kategori fra listen.' });
   }
-  await db.create({ navn, epost, kategori });
+  if (radgiverId !== null && !advisorIds.has(radgiverId)) {
+    return res.status(422).json({ error: 'Velg en rådgiver fra listen eller send en generell forespørsel.' });
+  }
+  if (rawMessage !== null && (typeof rawMessage !== 'string' || rawMessage.length > 500)) {
+    return res.status(422).json({ error: 'Meldingen kan ha opptil 500 tegn.' });
+  }
+  const melding = rawMessage?.trim() || null;
+  await db.create({ navn, epost, kategori, radgiverId, melding });
   res.status(201).json({ ok: true });
 });
-app.get('/api/foresporsler', auth.requireSession, async (_req, res) => res.json(await db.list()));
+app.get('/api/foresporsler', auth.requireSession, async (_req, res) => {
+  res.json(await db.list(res.locals.radgiverId));
+});
+app.get('/api/innboks', auth.requireSession, async (_req, res) => {
+  const { radgiverId } = res.locals;
+  res.json({ radgiverId, requests: await db.list(radgiverId) });
+});
 app.post('/api/auth/login', limiter(10, 'For mange innloggingsforsøk. Prøv igjen om 15 minutter.', true), auth.login);
 app.post('/api/auth/logout', auth.logout);
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Fant ikke API-ruten.' }));
@@ -81,7 +124,9 @@ app.use((error, _req, res, _next) => {
 
 const server = app.listen(port, '127.0.0.1', () => {
   console.log(`API kjører på http://127.0.0.1:${port}`);
-  if (demo) console.log(`Lokal demo – brukernavn: ${username}, passord: ${demoPassword}`);
+  for (const { username, password } of demoAccounts) {
+    console.log(`Lokal demo – brukernavn: ${username}, passord: ${password}`);
+  }
 });
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.once(signal, () => server.close(async () => {

@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Åpne [forsiden](http://127.0.0.1:5173/) på adressen Vite viser. På [rådgiveroversikten](http://127.0.0.1:5173/admin/foresporsler) bruker du brukernavnet og det midlertidige passordet fra terminalen. Demoen lagrer forespørsler i `backend/.data/veiledning.sqlite`. Start av demoen oppretter et nytt rådgiverpassord. Lagrede forespørsler blir liggende mellom omstarter.
+Åpne [forsiden](http://127.0.0.1:5173/) på adressen Vite viser. På [rådgiveroversikten](http://127.0.0.1:5173/admin/foresporsler) kan du bruke `radgiver` for å se alle forespørsler. Logg inn med en av rådgivernes demokontoer for å se bare forespørslene til den rådgiveren. Brukernavnene og de midlertidige passordene vises i terminalen ved oppstart. Demoen lagrer forespørsler i `backend/.data/veiledning.sqlite`. Lagrede forespørsler blir liggende mellom omstarter.
 
 ```bash
 npm run check
@@ -24,10 +24,25 @@ npm run build
 | `frontend/public/brand` | Skolens logo og felles profilfarger |
 | `frontend/public/velkommen` | Den statiske velkomstsiden |
 | `backend/src` | Express, økter for rådgivere og tilgang til databasen |
-| `database` | MariaDB-skjema |
+| `shared/advisors.json` | Felles rådgiverkatalog for frontend og API |
+| `database` | MariaDB-skjema og migrering |
 | `deploy` | Konfigurasjon for Apache og systemd |
 
 Logoen er hentet fra [Hamar katedralskoles nettsted](https://www.hamar-katedral.vgs.no/). Grønn (`#009D4F`), mørk grønn (`#005850`) og gråtonene følger [Innlandet fylkeskommunes designmanual, side 16](https://innlandetfylke.no/_f/p1/i48f516d6-f358-428c-a673-9c67c1f4ee0c/designmanual_innlandet_fylkeskommune_august_2022_lav_opplosning.pdf#page=16).
+
+## Datamodell
+
+| Felt i `timeforesporsel` | Type i MariaDB | Innhold |
+|---|---|---|
+| `id` | `INT` | Primærnøkkel som tildeles automatisk |
+| `navn` | `VARCHAR(100)` | Elevens navn |
+| `epost` | `VARCHAR(254)` | Elevens e-post |
+| `kategori` | `VARCHAR(40)` | Valgt emne |
+| `opprettet_tid` | `DATETIME` | Tidspunktet forespørselen ble lagret |
+| `radgiver_id` | `VARCHAR(64)`, valgfritt | ID fra rådgiverkatalogen. `NULL` betyr generell forespørsel. |
+| `melding` | `VARCHAR(500)`, valgfritt | Melding som eleven kan legge ved |
+
+Én rådgiver kan motta flere forespørsler. API-et validerer mottakeren mot katalogen og bruker et databasefilter for rådgiverens innboks. Administratoren ser alle forespørsler, inkludert generelle. Forespørslene vises i innboksen i løsningen.
 
 ## Installer på den nye Ubuntu-VM-en
 
@@ -48,7 +63,7 @@ sudo mariadb veiledning < database/schema.sql
 sudo install -m 600 backend/.env.example /etc/veiledning.env
 ```
 
-Sett `APP_ORIGIN` til den nøyaktige nettadressen som brukes i nettleseren, og fyll inn `DB_PASSWORD` i miljøfilen. Velg et eget passord til rådgiverkontoen og generer hashen i Bash.
+Sett `APP_ORIGIN` til den nøyaktige nettadressen som brukes i nettleseren, og fyll inn `DB_PASSWORD` i miljøfilen. Bruk et eget passord for hver konto og generer hashene i Bash.
 
 ```bash
 read -rs -p 'Nytt rådgiverpassord: ' veiledning_password
@@ -57,11 +72,18 @@ printf '%s' "$veiledning_password" | npm run --silent hash-password
 unset veiledning_password
 ```
 
-Sett utskriften inn som `ADVISOR_PASSWORD_HASH` i `/etc/veiledning.env`. Bruk passordet du valgte når du logger inn. Ved HTTPS setter API-et `Secure` på øktinformasjonskapselen basert på `APP_ORIGIN`.
+Sett administratorens hash i `ADVISOR_PASSWORD_HASH`. `ADVISOR_USERNAME` er administratorens brukernavn. Sett de fem demokontoene på én linje i `ADVISOR_ACCOUNTS_JSON` i `/etc/veiledning.env`. Bruk én oppføring med eget brukernavn og egen hash for hver ID i katalogen. Eksempelet viser formatet for én oppføring.
+
+```dotenv
+ADVISOR_ACCOUNTS_JSON='[{"radgiverId":"thomas-borthne-skattum","username":"demo-thomas","passwordHash":"<hash>"}]'
+```
+
+Ved HTTPS setter API-et `Secure` på øktinformasjonskapselen basert på `APP_ORIGIN`.
 
 ```bash
 sudo install -d /var/www/veiledning
 sudo cp -a frontend/dist/. /var/www/veiledning/
+sudo chmod -R a+rX /var/www/veiledning
 sudo install -m 644 deploy/veiledning.service /etc/systemd/system/veiledning.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now veiledning
@@ -75,6 +97,15 @@ sudo systemctl reload apache2
 
 Apache leverer de bygde sidene og sender `/api/` til Express på 127.0.0.1. Velkomstsiden viser IP-adressen når den åpnes via serverens IP. Hvis den åpnes via et DNS-navn, kan du skrive VM-ens IP i `frontend/public/velkommen/server.js` før bygging.
 
-Åpne `/velkommen/`, `/veiledning` og `/admin/foresporsler` fra en annen klient i skolens nett. Send inn en testforespørsel, sjekk at den vises etter innlogging, og logg ut.
+### Oppgrader en eksisterende VM
+
+Ta en sikkerhetskopi av databasen før migrering. Kjør migreringen som MariaDB-administrator, og legg demokontoene til i den eksisterende miljøfilen. Appens databasebruker beholder `SELECT` og `INSERT`. Migreringen bevarer tidligere forespørsler som generelle.
+
+```bash
+sudo sh -c 'umask 077; mariadb-dump --single-transaction veiledning > "/root/veiledning-før-rådgivere-$(date +%Y%m%d-%H%M%S).sql"'
+sudo mariadb veiledning < database/migrations/001_advisor_requests.sql
+```
+
+Bygg og kopier frontend som ovenfor, og start `veiledning` på nytt etter at kildefilene og miljøfilen er på plass. Bruk `systemctl is-active veiledning` og `/api/health` for å kontrollere tjenesten. Send en generell og to adresserte testforespørsler med fiktive data. Kontroller at hver rådgiver ser sitt eget innhold, at administratoren ser alle, og at utlogging skjuler innboksen.
 
 Kilder til kontaktinformasjon og åpningstider er [skolens rådgivningsside](https://www.hamar-katedral.vgs.no/hovedmeny/for-elever/elevtjenesten-og-ppt/utdannings-og-yrkesradgiver/) og [resepsjonens side](https://www.hamar-katedral.vgs.no/hovedmeny/skolen-var/resepsjonen/). [Apache mod_dir](https://httpd.apache.org/docs/2.4/mod/mod_dir.html) og [Apache mod_proxy](https://httpd.apache.org/docs/2.4/mod/mod_proxy.html) beskriver rutingen.

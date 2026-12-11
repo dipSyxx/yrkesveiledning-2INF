@@ -1,14 +1,11 @@
 import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Compass, Mail, Phone } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { advisors, receptionPage, resources, schoolPage } from './content';
+import { findAdvisors, receptionPage, resources, schoolPage } from './content';
 
 function Advisors() {
   const [query, setQuery] = useState('');
-  const normalized = query.trim().toLocaleLowerCase('nb-NO');
-  const matches = advisors.filter(({ name, programs, classes }) =>
-    [name, programs, classes].some((value) => value.toLocaleLowerCase('nb-NO').includes(normalized)),
-  );
+  const matches = findAdvisors(query);
   return (
     <section className="section wrap" id="radgivere" aria-labelledby="advisors-heading">
       <div className="section-top">
@@ -24,13 +21,16 @@ function Advisors() {
       <p className="sr-only" aria-live="polite">{matches.length} rådgivere funnet</p>
       <div className="advisors">
         {matches.map((advisor) => (
-          <article className="advisor" key={advisor.name}>
+          <article className="advisor" key={advisor.id}>
             <h3>{advisor.name}</h3>
             <p>{advisor.programs}</p>
             <div className="advisor-links">
               <a href={`tel:+47${advisor.phone.replaceAll(' ', '')}`}><Phone size={16} /> {advisor.phone}</a>
               <a href={`mailto:${advisor.email}`}><Mail size={16} /> E-post<span className="sr-only"> til {advisor.name}</span></a>
             </div>
+            <Link className="button secondary advisor-cta" to={`/veiledning?radgiver=${advisor.id}`}>
+              Be om veiledning<span className="sr-only"> hos {advisor.name}</span> <ArrowRight size={16} />
+            </Link>
           </article>
         ))}
       </div>

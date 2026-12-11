@@ -1,26 +1,38 @@
-import { LogIn, LogOut, RefreshCw } from 'lucide-react';
+import { LoaderCircle, LogIn, LogOut, RefreshCw } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, ApiError, errorMessage, post } from './api';
+import { advisors } from './content';
 
-type RequestRow = { id: number; navn: string; epost: string; kategori: string; opprettet_tid: string };
+type RequestRow = {
+  id: number;
+  navn: string;
+  epost: string;
+  kategori: string;
+  opprettet_tid: string;
+  radgiverId: string | null;
+  melding: string | null;
+};
+type Inbox = { radgiverId: string | null; requests: RequestRow[] };
 const date = new Intl.DateTimeFormat('nb-NO', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Oslo' });
+const advisorNames = new Map(advisors.map(({ id, name }) => [id, name]));
 
 export function AdvisorOffice() {
-  const [rows, setRows] = useState<RequestRow[] | null>(null);
+  const [inbox, setInbox] = useState<Inbox | null>(null);
   const [state, setState] = useState<'loading' | 'login' | 'ready' | 'unavailable'>('loading');
-  const [busy, setBusy] = useState(false);
+  const [action, setAction] = useState<'login' | 'reload' | 'logout' | null>(null);
+  const busy = action !== null;
   const [error, setError] = useState('');
   const mounted = useRef(false);
 
   async function refresh(signal?: AbortSignal) {
     try {
-      const incoming = await api<RequestRow[]>('/foresporsler', { signal });
+      const incoming = await api<Inbox>('/innboks', { signal });
       if (!mounted.current || signal?.aborted) return;
-      setRows(incoming);
+      setInbox(incoming);
       setState('ready');
     } catch (error) {
       if (!mounted.current || signal?.aborted) return;
-      setRows(null);
+      setInbox(null);
       if (error instanceof ApiError && error.status === 401) {
         setState('login');
       } else {
@@ -44,7 +56,7 @@ export function AdvisorOffice() {
     event.preventDefault();
     if (busy) return;
     const payload = Object.fromEntries(new FormData(event.currentTarget));
-    setBusy(true);
+    setAction('login');
     setError('');
     try {
       await api('/auth/login', post(payload));
@@ -52,72 +64,91 @@ export function AdvisorOffice() {
     } catch (error) {
       if (mounted.current) setError(errorMessage(error));
     } finally {
-      if (mounted.current) setBusy(false);
+      if (mounted.current) setAction(null);
     }
   }
 
   async function logout() {
-    setBusy(true);
+    setAction('logout');
     setError('');
     try {
       await api('/auth/logout', post({}));
-      setRows(null);
+      setInbox(null);
       setState('login');
     } catch (error) {
       setError(errorMessage(error));
     } finally {
-      setBusy(false);
+      setAction(null);
     }
   }
 
   async function reload() {
-    setBusy(true);
+    setAction('reload');
     setError('');
     try {
       await refresh();
     } finally {
-      setBusy(false);
+      setAction(null);
     }
   }
 
   return (
     <section className="page wrap">
       <h1>Rådgiveroversikt</h1>
-      {state === 'loading' && <p role="status">Laster …</p>}
+      {state === 'loading' && <p className="office-loading" role="status"><LoaderCircle className="progress-icon" size={18} aria-hidden="true" /> Laster …</p>}
       {state === 'login' && (
         <form className="form-card fields login-card" onSubmit={login} aria-label="Rådgiverinnlogging">
           <p className="intro">Logg inn for å se lagrede forespørsler.</p>
           <label>Brukernavn<input name="brukernavn" autoComplete="username" required /></label>
           <label>Passord<input name="passord" type="password" autoComplete="current-password" required /></label>
           {error && <p className="error" role="alert">{error}</p>}
-          <button className="button primary" disabled={busy}>{busy ? 'Logger inn …' : 'Logg inn'} <LogIn size={18} /></button>
+          <button className="button primary" disabled={busy}>
+            {action === 'login' ? 'Logger inn …' : 'Logg inn'}
+            {action === 'login' ? <LoaderCircle className="progress-icon" size={18} aria-hidden="true" /> : <LogIn size={18} aria-hidden="true" />}
+          </button>
         </form>
       )}
       {state === 'unavailable' && (
         <div className="notice">
           <p role="alert">{error}</p>
-          <button className="button secondary" onClick={reload} disabled={busy}>Prøv igjen <RefreshCw size={17} /></button>
+          <button className="button secondary" onClick={reload} disabled={busy}>
+            {action === 'reload' ? 'Laster …' : 'Prøv igjen'}
+            <RefreshCw className={action === 'reload' ? 'progress-icon' : undefined} size={17} aria-hidden="true" />
+          </button>
         </div>
       )}
-      {state === 'ready' && rows && (
+      {state === 'ready' && inbox && (
         <>
           <div className="office-toolbar">
-            <h2>Innsendte forespørsler</h2>
+            <h2>{inbox.radgiverId === null ? 'Alle forespørsler' : `Innboks for ${advisorNames.get(inbox.radgiverId)}`}</h2>
             <div>
-              <button className="button secondary" onClick={reload} disabled={busy}><RefreshCw size={17} /> Oppdater</button>
-              <button className="button secondary" onClick={logout} disabled={busy}><LogOut size={17} /> Logg ut</button>
+              <button className="button secondary" onClick={reload} disabled={busy}>
+                <RefreshCw className={action === 'reload' ? 'progress-icon' : undefined} size={17} aria-hidden="true" />
+                {action === 'reload' ? 'Oppdaterer …' : 'Oppdater'}
+              </button>
+              <button className="button secondary" onClick={logout} disabled={busy}>
+                {action === 'logout' ? <LoaderCircle className="progress-icon" size={17} aria-hidden="true" /> : <LogOut size={17} aria-hidden="true" />}
+                {action === 'logout' ? 'Logger ut …' : 'Logg ut'}
+              </button>
             </div>
           </div>
           {error && <p className="error" role="alert">{error}</p>}
-          {rows.length === 0 ? <p className="notice">Ingen forespørsler er sendt inn ennå.</p> : (
-            <div className="table-wrap" role="region" aria-label="Innsendte forespørsler" tabIndex={0}>
-              <table>
-                <thead><tr><th scope="col">Navn</th><th scope="col">E-post</th><th scope="col">Emne</th><th scope="col">Sendt</th></tr></thead>
-                <tbody>{rows.map((row) => (
-                  <tr key={row.id}><td>{row.navn}</td><td>{row.epost}</td><td>{row.kategori}</td><td>{date.format(new Date(row.opprettet_tid))}</td></tr>
-                ))}</tbody>
-              </table>
-            </div>
+          {inbox.requests.length === 0 ? <p className="notice">Det er ingen forespørsler i denne innboksen ennå.</p> : (
+            <ul className="inbox-list" aria-label="Innsendte forespørsler">
+              {inbox.requests.map((row) => (
+                <li key={row.id} className="inbox-request">
+                  <div className="inbox-request-heading">
+                    <h3>{row.navn}</h3>
+                    <time dateTime={row.opprettet_tid}>{date.format(new Date(row.opprettet_tid))}</time>
+                  </div>
+                  <p className="inbox-meta">{row.epost} · {row.kategori}</p>
+                  {inbox.radgiverId === null && (
+                    <p className="inbox-meta">Til {row.radgiverId ? advisorNames.get(row.radgiverId) ?? row.radgiverId : 'generell innboks'}</p>
+                  )}
+                  {row.melding && <p className="inbox-message">{row.melding}</p>}
+                </li>
+              ))}
+            </ul>
           )}
         </>
       )}
