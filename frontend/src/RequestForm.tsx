@@ -1,13 +1,16 @@
 import { ArrowRight, ArrowUpRight, CalendarDays, CheckCircle2, LoaderCircle } from 'lucide-react';
+import * as m from 'motion/react-m';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api, errorMessage, post } from './api';
 import { advisors, categories, receptionPage } from './content';
+import { easing, useEntrances } from './motion';
 
 const messageLimit = 500;
 
 export function RequestForm() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { entrance, inView, reducedMotion } = useEntrances();
   const [busy, setBusy] = useState(false);
   const [recipient, setRecipient] = useState<string | null>(null);
   const [error, setError] = useState('');
@@ -46,22 +49,29 @@ export function RequestForm() {
 
   return (
     <section className="page wrap">
-      <div>
+      <m.div {...entrance}>
         <h1>Be om veiledning</h1>
         <p className="intro">Fortell kort hva du ønsker hjelp med.</p>
-      </div>
+      </m.div>
       <div className="form-layout">
         {recipient !== null ? (
-          <div className="form-card success" role="status">
-            <span className="success-icon" aria-hidden="true">
+          <m.div {...entrance} className="form-card success" role="status">
+            <m.span
+              data-entrance=""
+              className="success-icon"
+              aria-hidden="true"
+              initial={reducedMotion ? false : { scale: 0.94 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 0.34, ease: easing }}
+            >
               <CheckCircle2 size={30} />
-            </span>
+            </m.span>
             <h2 ref={confirmationHeading} tabIndex={-1}>Forespørselen er sendt</h2>
             <p>{recipient ? `Testforespørselen ligger i innboksen til ${recipient}.` : 'Testforespørselen ligger i den generelle innboksen.'}</p>
             <Link className="text-link" to="/">Til forsiden <ArrowRight size={18} /></Link>
-          </div>
+          </m.div>
         ) : (
-          <form className="form-card" onSubmit={submit} autoComplete="off" aria-label="Forespørsel om veiledning" aria-busy={busy}>
+          <m.form {...entrance} custom={0.035} className="form-card" onSubmit={submit} autoComplete="off" aria-label="Forespørsel om veiledning" aria-busy={busy}>
             <fieldset className="fields" disabled={busy}>
               <p className="demo-note">Skoleprosjekt. Bruk fiktive opplysninger, også i meldingen.</p>
               <div className="field">
@@ -101,20 +111,20 @@ export function RequestForm() {
                 />
                 <span className="field-hint" id="message-limit">{message.length} / {messageLimit} tegn</span>
               </div>
-              {error && <p className="error" role="alert">{error}</p>}
+              {error && <m.p {...entrance} className="error" role="alert">{error}</m.p>}
               <button className="button primary request-submit" disabled={busy || unknownAdvisor}>
                 {busy ? 'Sender …' : 'Send forespørsel'}
                 {busy ? <LoaderCircle className="progress-icon" size={18} aria-hidden="true" /> : <ArrowRight size={18} aria-hidden="true" />}
               </button>
             </fieldset>
-          </form>
+          </m.form>
         )}
-        <aside className="sidebar">
+        <m.aside {...inView} className="sidebar">
           <CalendarDays size={36} aria-hidden="true" />
           <h2>Bestille en time på skolen?</h2>
           <p>Resepsjonen hjelper deg å avtale et tidspunkt med rådgiveren din.</p>
           <a className="text-link" href={receptionPage}>Kontakt resepsjonen <ArrowUpRight size={17} aria-hidden="true" /></a>
-        </aside>
+        </m.aside>
       </div>
     </section>
   );

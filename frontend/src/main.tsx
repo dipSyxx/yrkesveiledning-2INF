@@ -2,13 +2,16 @@ import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/newsreader';
 import '@fontsource-variable/newsreader/wght-italic.css';
 import { LockKeyhole } from 'lucide-react';
-import { useEffect } from 'react';
+import { LazyMotion, domAnimation } from 'motion/react';
+import * as m from 'motion/react-m';
+import { useEffectEvent, useLayoutEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { AdvisorOffice } from './AdvisorOffice';
 import { Home, Resources } from './Home';
 import { RequestForm } from './RequestForm';
 import { schoolPage } from './content';
+import { useEntrances } from './motion';
 import './style.css';
 
 const titles: Record<string, string> = {
@@ -18,11 +21,19 @@ const titles: Record<string, string> = {
 
 function App() {
   const { pathname, hash } = useLocation();
-  useEffect(() => {
+  const navigationType = useNavigationType();
+  const isPushNavigation = useEffectEvent(() => navigationType === 'PUSH');
+  const { entrance, inView } = useEntrances();
+
+  useLayoutEffect(() => {
     document.title = `${titles[pathname] || 'Siden finnes ikke'} | Katta`;
     const anchor = hash.slice(1);
     if (anchor) {
-      document.getElementById(anchor)?.scrollIntoView();
+      const target = document.getElementById(anchor);
+      const openAdvisorDirectory = anchor === 'radgivere' && isPushNavigation();
+      const smooth = openAdvisorDirectory && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (openAdvisorDirectory) target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ behavior: smooth ? 'smooth' : 'instant' });
     } else {
       window.scrollTo(0, 0);
     }
@@ -40,30 +51,39 @@ function App() {
           <nav aria-label="Hovedmeny">
             <NavLink to="/" end>Forside</NavLink>
             <NavLink to="/ressurser">Ressurser</NavLink>
-            <NavLink to="/veiledning">Be om veiledning</NavLink>
+            <NavLink className="button secondary nav-action" to="/veiledning">Be om veiledning</NavLink>
           </nav>
         </div>
       </header>
       <main id="main" tabIndex={-1}>
-        <Routes>
+        <Routes key={pathname}>
           <Route path="/" element={<Home />} />
           <Route path="/ressurser" element={<Resources />} />
           <Route path="/veiledning" element={<RequestForm />} />
           <Route path="/admin/foresporsler" element={<AdvisorOffice />} />
-          <Route path="*" element={<section className="page wrap"><h1>Siden finnes ikke</h1><Link className="text-link" to="/">Gå til forsiden</Link></section>} />
+          <Route path="*" element={
+            <m.section {...entrance} className="page wrap">
+              <h1>Siden finnes ikke</h1>
+              <Link className="text-link" to="/">Gå til forsiden</Link>
+            </m.section>
+          } />
         </Routes>
       </main>
       <footer className="site-footer">
-        <div className="wrap footer-inner">
+        <m.div {...inView} className="wrap footer-inner">
           <span>Skoleprosjekt av Yurii Linetskyi</span>
           <div>
             <a href={schoolPage}>Skolens rådgivningsside</a>
             <Link to="/admin/foresporsler"><LockKeyhole size={16} /> Rådgiverinnlogging</Link>
           </div>
-        </div>
+        </m.div>
       </footer>
     </>
   );
 }
 
-createRoot(document.getElementById('root')!).render(<BrowserRouter><App /></BrowserRouter>);
+createRoot(document.getElementById('root')!).render(
+  <LazyMotion features={domAnimation} strict>
+    <BrowserRouter><App /></BrowserRouter>
+  </LazyMotion>,
+);

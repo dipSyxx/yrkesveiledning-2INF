@@ -22,6 +22,7 @@ npm run build
 |---|---|
 | `frontend/src` | React-sider, TypeScript og CSS |
 | `frontend/public/brand` | Skolens logo og felles profilfarger |
+| `frontend/public/photos` | Portretter fra skolens rådgivningsside |
 | `frontend/public/velkommen` | Den statiske velkomstsiden |
 | `backend/src` | Express, økter for rådgivere og tilgang til databasen |
 | `shared/advisors.json` | Felles rådgiverkatalog for frontend og API |
@@ -108,4 +109,4 @@ sudo mariadb veiledning < database/migrations/001_advisor_requests.sql
 
 Bygg og kopier frontend som ovenfor, og start `veiledning` på nytt etter at kildefilene og miljøfilen er på plass. Bruk `systemctl is-active veiledning` og `/api/health` for å kontrollere tjenesten. Send en generell og to adresserte testforespørsler med fiktive data. Kontroller at hver rådgiver ser sitt eget innhold, at administratoren ser alle, og at utlogging skjuler innboksen.
 
-Kilder til kontaktinformasjon og åpningstider er [skolens rådgivningsside](https://www.hamar-katedral.vgs.no/hovedmeny/for-elever/elevtjenesten-og-ppt/utdannings-og-yrkesradgiver/) og [resepsjonens side](https://www.hamar-katedral.vgs.no/hovedmeny/skolen-var/resepsjonen/). [Apache mod_dir](https://httpd.apache.org/docs/2.4/mod/mod_dir.html) og [Apache mod_proxy](https://httpd.apache.org/docs/2.4/mod/mod_proxy.html) beskriver rutingen.
+Portrettene og rådgivernes kontaktinformasjon kommer fra [skolens rådgivningsside](https://www.hamar-katedral.vgs.no/hovedmeny/for-elever/elevtjenesten-og-ppt/utdannings-og-yrkesradgiver/). Åpningstidene kommer fra [resepsjonens side](https://www.hamar-katedral.vgs.no/hovedmeny/skolen-var/resepsjonen/). [Apache mod_dir](https://httpd.apache.org/docs/2.4/mod/mod_dir.html) og [Apache mod_proxy](https://httpd.apache.org/docs/2.4/mod/mod_proxy.html) beskriver rutingen.
