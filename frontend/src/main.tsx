@@ -4,7 +4,7 @@ import '@fontsource-variable/newsreader/wght-italic.css';
 import { LockKeyhole } from 'lucide-react';
 import { LazyMotion, domAnimation } from 'motion/react';
 import * as m from 'motion/react-m';
-import { useEffectEvent, useLayoutEffect } from 'react';
+import { useEffectEvent, useLayoutEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { AdvisorOffice } from './AdvisorOffice';
@@ -24,6 +24,22 @@ function App() {
   const navigationType = useNavigationType();
   const isPushNavigation = useEffectEvent(() => navigationType === 'PUSH');
   const { entrance, inView } = useEntrances();
+  const headerRef = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+
+    const root = document.documentElement;
+    const updateHeight = () => root.style.setProperty('--header-height', `${header.offsetHeight}px`);
+    updateHeight();
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(header);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--header-height');
+    };
+  }, []);
 
   useLayoutEffect(() => {
     document.title = `${titles[pathname] || 'Siden finnes ikke'} | Katta`;
@@ -42,7 +58,7 @@ function App() {
   return (
     <>
       <a className="skip-link" href="#main">Hopp til innhold</a>
-      <header className="site-header">
+      <header className="site-header" ref={headerRef}>
         <div className="wrap header-inner">
           <Link className="brand" to="/">
             <img src="/brand/hamar-katedralskole.svg" alt="Hamar katedralskole" width="176" height="62" />

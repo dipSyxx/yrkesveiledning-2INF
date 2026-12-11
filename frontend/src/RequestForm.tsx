@@ -2,6 +2,7 @@ import { ArrowRight, ArrowUpRight, CalendarDays, CheckCircle2, LoaderCircle } fr
 import * as m from 'motion/react-m';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { AdvisorPicker } from './AdvisorPicker';
 import { api, errorMessage, post } from './api';
 import { advisors, categories, receptionPage } from './content';
 import { easing, useEntrances } from './motion';
@@ -74,20 +75,7 @@ export function RequestForm() {
           <m.form {...entrance} custom={0.035} className="form-card" onSubmit={submit} autoComplete="off" aria-label="Forespørsel om veiledning" aria-busy={busy}>
             <fieldset className="fields" disabled={busy}>
               <p className="demo-note">Skoleprosjekt. Bruk fiktive opplysninger, også i meldingen.</p>
-              <div className="field">
-                <label htmlFor="request-advisor">Rådgiver</label>
-                <select
-                  id="request-advisor"
-                  value={advisorId}
-                  onChange={(event) => selectAdvisor(event.target.value)}
-                  aria-invalid={unknownAdvisor || undefined}
-                  aria-describedby={unknownAdvisor ? 'unknown-advisor' : undefined}
-                >
-                  {unknownAdvisor && <option value={advisorId} disabled>Velg en rådgiver</option>}
-                  <option value="">Generell forespørsel</option>
-                  {advisors.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-                </select>
-              </div>
+              <AdvisorPicker advisor={advisor} invalidReasonId={unknownAdvisor ? 'unknown-advisor' : undefined} onSelect={selectAdvisor} />
               {unknownAdvisor && <p className="error" id="unknown-advisor" role="alert">Rådgiveren i lenken finnes ikke. Velg en rådgiver eller en generell forespørsel.</p>}
               <label>Navn<input name="navn" type="text" maxLength={100} required /></label>
               <label>Skole-e-post<input name="epost" type="email" maxLength={254} required /></label>
