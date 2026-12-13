@@ -11,7 +11,9 @@ export type Advisor = (typeof advisors)[number];
 export function findAdvisors(query: string) {
   const normalized = query.trim().toLocaleLowerCase('nb-NO');
   return advisors.filter(({ name, programs, classes }) =>
-    [name, programs, classes].some((value) => value.toLocaleLowerCase('nb-NO').includes(normalized)),
+    [name, programs, classes].some((value) =>
+      value.toLocaleLowerCase('nb-NO').includes(normalized),
+    ),
   );
 }
 

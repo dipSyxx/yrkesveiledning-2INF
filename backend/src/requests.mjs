@@ -7,7 +7,13 @@ const { nameLimit, emailLimit, messageLimit } = rules;
 const emailPattern = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/u;
 
 export function parseRequest(body) {
-  const { navn: rawName, epost: rawEmail, kategori, radgiverId = null, melding: rawMessage = null } = body ?? {};
+  const {
+    navn: rawName,
+    epost: rawEmail,
+    kategori,
+    radgiverId = null,
+    melding: rawMessage = null,
+  } = body ?? {};
   const navn = typeof rawName === 'string' ? rawName.trim() : '';
   const epost = typeof rawEmail === 'string' ? rawEmail.trim() : '';
   if (!navn || navn.length > nameLimit || /[\p{Cc}]/u.test(navn)) {

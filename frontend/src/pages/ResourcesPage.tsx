@@ -4,9 +4,21 @@ import { Link } from 'react-router-dom';
 import { useEntrances } from '../shared/motion';
 
 const resources = [
-  { title: 'Vilbli.no', description: 'Se utdanningsprogram, fag og veier videre i videregående opplæring.', url: 'https://www.vilbli.no/' },
-  { title: 'Utdanning.no', description: 'Utforsk yrker og sammenlign utdanninger for å finne noe som passer deg.', url: 'https://utdanning.no/' },
-  { title: 'Samordna opptak', description: 'Sjekk opptakskrav og frister hvis du vurderer å søke høyere utdanning.', url: 'https://www.samordnaopptak.no/info/' },
+  {
+    title: 'Vilbli.no',
+    description: 'Se utdanningsprogram, fag og veier videre i videregående opplæring.',
+    url: 'https://www.vilbli.no/',
+  },
+  {
+    title: 'Utdanning.no',
+    description: 'Utforsk yrker og sammenlign utdanninger for å finne noe som passer deg.',
+    url: 'https://utdanning.no/',
+  },
+  {
+    title: 'Samordna opptak',
+    description: 'Sjekk opptakskrav og frister hvis du vurderer å søke høyere utdanning.',
+    url: 'https://www.samordnaopptak.no/info/',
+  },
 ];
 
 export function ResourcesPage() {
@@ -27,12 +39,17 @@ export function ResourcesPage() {
             key={resource.title}
             href={resource.url}
           >
-            <div><h2>{resource.title}</h2><p>{resource.description}</p></div>
+            <div>
+              <h2>{resource.title}</h2>
+              <p>{resource.description}</p>
+            </div>
             <ArrowUpRight size={25} />
           </m.a>
         ))}
       </div>
-      <Link className="text-link source-link" to="/veiledning">Be om veiledning <ArrowRight size={18} /></Link>
+      <Link className="text-link source-link" to="/veiledning">
+        Be om veiledning <ArrowRight size={18} />
+      </Link>
     </section>
   );
 }

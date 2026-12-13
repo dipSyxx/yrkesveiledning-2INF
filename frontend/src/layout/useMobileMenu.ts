@@ -1,4 +1,14 @@
-import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type SyntheticEvent } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type SyntheticEvent,
+} from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 const mobileQuery = '(width < 691px)';
@@ -16,7 +26,9 @@ export function useMobileMenu() {
   const lastLink = useRef<HTMLAnchorElement>(null);
   const pendingClose = useRef<CloseAction | null>(null);
   const [phase, setPhase] = useState<'closed' | 'open' | 'closing'>('closed');
-  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia(reducedMotionQuery).matches);
+  const [reducedMotion, setReducedMotion] = useState(
+    () => window.matchMedia(reducedMotionQuery).matches,
+  );
   const location = useLocation();
   const navigate = useNavigate();
   const animation = reducedMotion ? undefined : phase === 'open' ? 'open' : 'closed';
@@ -37,7 +49,9 @@ export function useMobileMenu() {
     } else {
       document.getElementById('main')?.focus({ preventScroll: true });
       if (typeof action === 'object') {
-        navigate(action.to, { replace: action.to === location.pathname + location.search + location.hash });
+        navigate(action.to, {
+          replace: action.to === location.pathname + location.search + location.hash,
+        });
       }
     }
   }
@@ -93,7 +107,15 @@ export function useMobileMenu() {
   }
 
   function followLink(event: MouseEvent<HTMLAnchorElement>, to: string) {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
     event.preventDefault();
     startClose({ to });
   }

@@ -28,7 +28,8 @@ export function App() {
     if (anchor) {
       const target = document.getElementById(anchor);
       const openAdvisorDirectory = anchor === 'radgivere' && isPushNavigation();
-      const smooth = openAdvisorDirectory && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const smooth =
+        openAdvisorDirectory && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (openAdvisorDirectory) target?.focus({ preventScroll: true });
       target?.scrollIntoView({ behavior: smooth ? 'smooth' : 'instant' });
     } else {
@@ -41,7 +42,9 @@ export function App() {
       <SiteHeader />
       <main id="main" tabIndex={-1}>
         <Routes key={pathname}>
-          {pages.map(({ path, Component }) => <Route key={path} path={path} Component={Component} />)}
+          {pages.map(({ path, Component }) => (
+            <Route key={path} path={path} Component={Component} />
+          ))}
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>

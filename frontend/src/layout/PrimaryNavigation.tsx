@@ -37,12 +37,22 @@ export function PrimaryNavigation() {
     <>
       <nav ref={menu.desktop} className="desktop-nav" aria-label="Hovedmeny">
         {links.map(({ to, label }) => (
-          <NavLink key={to} to={to} end={to === '/'} className={to === '/veiledning' ? 'button secondary nav-action' : undefined}>
+          <NavLink
+            key={to}
+            to={to}
+            end={to === '/'}
+            className={to === '/veiledning' ? 'button secondary nav-action' : undefined}
+          >
             {label}
           </NavLink>
         ))}
       </nav>
-      <button {...menu.triggerProps} className="button secondary mobile-menu-toggle" type="button" aria-label="Åpne meny">
+      <button
+        {...menu.triggerProps}
+        className="button secondary mobile-menu-toggle"
+        type="button"
+        aria-label="Åpne meny"
+      >
         <Menu size={20} aria-hidden="true" /> Meny
       </button>
       <dialog {...menu.dialogProps} className="mobile-menu-dialog">
@@ -59,11 +69,18 @@ export function PrimaryNavigation() {
           initial={false}
           animate={menu.animation}
           variants={panel}
-          onAnimationComplete={(target) => { if (target === 'closed') menu.finishClose(); }}
+          onAnimationComplete={(target) => {
+            if (target === 'closed') menu.finishClose();
+          }}
         >
           <div className="mobile-menu-heading">
             <h2 id={menu.titleId}>Meny</h2>
-            <button {...menu.closeButtonProps} className="button secondary mobile-menu-close" type="button" aria-label="Lukk meny">
+            <button
+              {...menu.closeButtonProps}
+              className="button secondary mobile-menu-close"
+              type="button"
+              aria-label="Lukk meny"
+            >
               <X size={22} aria-hidden="true" />
             </button>
           </div>

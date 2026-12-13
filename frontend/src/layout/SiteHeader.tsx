@@ -10,7 +10,8 @@ export function SiteHeader() {
     if (!header) return;
 
     const root = document.documentElement;
-    const updateHeight = () => root.style.setProperty('--header-height', `${header.offsetHeight}px`);
+    const updateHeight = () =>
+      root.style.setProperty('--header-height', `${header.offsetHeight}px`);
     updateHeight();
     const observer = new ResizeObserver(updateHeight);
     observer.observe(header);
@@ -22,11 +23,18 @@ export function SiteHeader() {
 
   return (
     <>
-      <a className="skip-link" href="#main">Hopp til innhold</a>
+      <a className="skip-link" href="#main">
+        Hopp til innhold
+      </a>
       <header className="site-header" ref={headerRef}>
         <div className="wrap header-inner">
           <Link className="brand" to="/">
-            <img src="/brand/hamar-katedralskole.svg" alt="Hamar katedralskole" width="176" height="62" />
+            <img
+              src="/brand/hamar-katedralskole.svg"
+              alt="Hamar katedralskole"
+              width="176"
+              height="62"
+            />
             <span className="brand-title">Karriereveiledning</span>
           </Link>
           <PrimaryNavigation />

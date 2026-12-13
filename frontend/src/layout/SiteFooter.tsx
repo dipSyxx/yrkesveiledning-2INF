@@ -13,7 +13,9 @@ export function SiteFooter() {
         <span>Skoleprosjekt av Yurii Linetskyi</span>
         <div>
           <a href={schoolPage}>Skolens rådgivningsside</a>
-          <Link to="/admin/foresporsler"><LockKeyhole size={16} /> Rådgiverinnlogging</Link>
+          <Link to="/admin/foresporsler">
+            <LockKeyhole size={16} /> Rådgiverinnlogging
+          </Link>
         </div>
       </m.div>
     </footer>

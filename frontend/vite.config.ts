@@ -12,7 +12,13 @@ export default defineConfig({
           .filter((file) => file.endsWith('.woff2'))
           .map((file) => ({
             tag: 'link',
-            attrs: { rel: 'preload', href: `/${file}`, as: 'font', type: 'font/woff2', crossorigin: true },
+            attrs: {
+              rel: 'preload',
+              href: `/${file}`,
+              as: 'font',
+              type: 'font/woff2',
+              crossorigin: true,
+            },
             injectTo: 'head-prepend' as const,
           }));
       },
@@ -24,7 +30,8 @@ export default defineConfig({
       transform(code, id) {
         if (!id.endsWith('/sonner/dist/index.mjs')) return;
         const css = /^__insertCSS\(.*\);?$/m;
-        if (!css.test(code)) this.error('Check Sonner CSS injection before updating the production build.');
+        if (!css.test(code))
+          this.error('Check Sonner CSS injection before updating the production build.');
         return code.replace(css, "import 'sonner/dist/styles.css';");
       },
     },

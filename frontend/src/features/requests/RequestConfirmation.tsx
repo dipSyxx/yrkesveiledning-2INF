@@ -24,9 +24,17 @@ export function RequestConfirmation({ recipient }: { recipient: string | null })
       >
         <CheckCircle2 size={30} />
       </m.span>
-      <h2 ref={confirmationHeading} tabIndex={-1}>Forespørselen er sendt</h2>
-      <p>{recipient ? `Testforespørselen ligger i innboksen til ${recipient}.` : 'Testforespørselen ligger i den generelle innboksen.'}</p>
-      <Link className="text-link" to="/">Til forsiden <ArrowRight size={18} /></Link>
+      <h2 ref={confirmationHeading} tabIndex={-1}>
+        Forespørselen er sendt
+      </h2>
+      <p>
+        {recipient
+          ? `Testforespørselen ligger i innboksen til ${recipient}.`
+          : 'Testforespørselen ligger i den generelle innboksen.'}
+      </p>
+      <Link className="text-link" to="/">
+        Til forsiden <ArrowRight size={18} />
+      </Link>
     </m.div>
   );
 }

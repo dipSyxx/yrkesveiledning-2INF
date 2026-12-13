@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+.playwright-mcp/
+.data/
+.env
+.env.*
+package-lock.json
+frontend/public/brand/*.svg
+frontend/public/photos/

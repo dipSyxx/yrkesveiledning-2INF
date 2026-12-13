@@ -18,9 +18,17 @@ function readAdvisorAccounts(env) {
     throw new Error('ADVISOR_ACCOUNTS_JSON må inneholde én konto per rådgiver.');
   }
   for (const account of accounts) {
-    if (!account || typeof account.username !== 'string' || !/^[a-zA-Z0-9._-]{1,64}$/.test(account.username)
-      || usernames.has(account.username) || !advisorIds.has(account.radgiverId) || assignedIds.has(account.radgiverId)) {
-      throw new Error('ADVISOR_ACCOUNTS_JSON må ha unike brukernavn og én konto per kjent rådgiver.');
+    if (
+      !account ||
+      typeof account.username !== 'string' ||
+      !/^[a-zA-Z0-9._-]{1,64}$/.test(account.username) ||
+      usernames.has(account.username) ||
+      !advisorIds.has(account.radgiverId) ||
+      assignedIds.has(account.radgiverId)
+    ) {
+      throw new Error(
+        'ADVISOR_ACCOUNTS_JSON må ha unike brukernavn og én konto per kjent rådgiver.',
+      );
     }
     usernames.add(account.username);
     assignedIds.add(account.radgiverId);
@@ -30,7 +38,11 @@ function readAdvisorAccounts(env) {
 
 export async function loadAccounts({ demo, env }) {
   if (!demo) {
-    const admin = { username: env.ADVISOR_USERNAME, passwordHash: env.ADVISOR_PASSWORD_HASH, radgiverId: null };
+    const admin = {
+      username: env.ADVISOR_USERNAME,
+      passwordHash: env.ADVISOR_PASSWORD_HASH,
+      radgiverId: null,
+    };
     return { accounts: [admin, ...readAdvisorAccounts(env)], demoAccounts: [] };
   }
 
@@ -38,8 +50,12 @@ export async function loadAccounts({ demo, env }) {
     { username: 'radgiver', radgiverId: null },
     ...advisors.map(({ id }) => ({ username: id, radgiverId: id })),
   ].map((account) => ({ ...account, password: randomBytes(12).toString('base64url') }));
-  const accounts = await Promise.all(demoAccounts.map(async ({ username, radgiverId, password }) => ({
-    username, radgiverId, passwordHash: await hashPassword(password),
-  })));
+  const accounts = await Promise.all(
+    demoAccounts.map(async ({ username, radgiverId, password }) => ({
+      username,
+      radgiverId,
+      passwordHash: await hashPassword(password),
+    })),
+  );
   return { accounts, demoAccounts };
 }

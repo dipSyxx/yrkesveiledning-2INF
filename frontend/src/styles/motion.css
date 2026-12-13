@@ -1,31 +1,89 @@
 @media (prefers-reduced-motion: no-preference) {
-  .button, .clear-search, .advisor-picker-trigger, .advisor-dialog-close, .resource, .text-link, .desktop-nav a, .mobile-menu-link {
-    transition: color var(--response), background-color var(--response), border-color var(--response), text-decoration-color var(--response);
+  .button,
+  .clear-search,
+  .advisor-picker-trigger,
+  .advisor-dialog-close,
+  .resource,
+  .text-link,
+  .desktop-nav a,
+  .mobile-menu-link {
+    transition:
+      color var(--response),
+      background-color var(--response),
+      border-color var(--response),
+      text-decoration-color var(--response);
   }
-  .button, .mobile-menu-link { transition-property: color, background-color, border-color, text-decoration-color, translate, scale; }
-  .button:active:not(:disabled) { translate: 0 1px; scale: .975; }
-  .mobile-menu-link:active { scale: .985; }
-  .desktop-nav a:not(.nav-action)::after { transition: transform 230ms cubic-bezier(.22, 1, .36, 1); }
-  :is(.hero-cta, .advisor-cta, .request-submit, .resource, .mobile-menu-link) svg { transition: translate var(--response); }
-  .mobile-menu-link:focus-visible svg { translate: 3px 0; }
-  .advisor-photo { transition: scale 260ms cubic-bezier(.22, 1, .36, 1); }
-  :is(input, select, textarea) { transition: border-color var(--response); }
-  :is(input, select, textarea):focus { box-shadow: 0 0 0 5px var(--soft); }
-  .progress-icon { animation: spin .8s linear infinite; }
-  .advisor-dialog[open] { animation: advisor-dialog-enter 210ms cubic-bezier(.25, .5, .4, 1); }
+  .button,
+  .mobile-menu-link {
+    transition-property:
+      color, background-color, border-color, text-decoration-color, translate, scale;
+  }
+  .button:active:not(:disabled) {
+    translate: 0 1px;
+    scale: 0.975;
+  }
+  .mobile-menu-link:active {
+    scale: 0.985;
+  }
+  .desktop-nav a:not(.nav-action)::after {
+    transition: transform 230ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :is(.hero-cta, .advisor-cta, .request-submit, .resource, .mobile-menu-link) svg {
+    transition: translate var(--response);
+  }
+  .mobile-menu-link:focus-visible svg {
+    translate: 3px 0;
+  }
+  .advisor-photo {
+    transition: scale 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :is(input, select, textarea) {
+    transition: border-color var(--response);
+  }
+  :is(input, select, textarea):focus {
+    box-shadow: 0 0 0 5px var(--soft);
+  }
+  .progress-icon {
+    animation: spin 0.8s linear infinite;
+  }
+  .advisor-dialog[open] {
+    animation: advisor-dialog-enter 210ms cubic-bezier(0.25, 0.5, 0.4, 1);
+  }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
-  .hero-cta:hover svg { translate: 0 4px; }
-  :is(.advisor-cta, .request-submit:not(:disabled)):hover svg { translate: 4px 0; }
-  .resource:hover svg { translate: 3px -3px; }
-  .advisor:hover .advisor-photo { scale: 1.045; }
-  .mobile-menu-link:hover svg { translate: 3px 0; }
+  .hero-cta:hover svg {
+    translate: 0 4px;
+  }
+  :is(.advisor-cta, .request-submit:not(:disabled)):hover svg {
+    translate: 4px 0;
+  }
+  .resource:hover svg {
+    translate: 3px -3px;
+  }
+  .advisor:hover .advisor-photo {
+    scale: 1.045;
+  }
+  .mobile-menu-link:hover svg {
+    translate: 3px 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-entrance], .mobile-menu-panel, .mobile-menu-shade, .mobile-menu-list > li {
+  [data-entrance],
+  .mobile-menu-panel,
+  .mobile-menu-shade,
+  .mobile-menu-list > li {
     opacity: 1 !important;
     transform: none !important;
   }
 }
-@keyframes spin { to { rotate: 1turn; } }
-@keyframes advisor-dialog-enter { from { opacity: .84; transform: translateY(6px); } }
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes advisor-dialog-enter {
+  from {
+    opacity: 0.84;
+    transform: translateY(6px);
+  }
+}

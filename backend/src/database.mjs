@@ -2,8 +2,10 @@ import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import mariadb from 'mariadb';
 
-const insert = 'INSERT INTO timeforesporsel (navn, epost, kategori, radgiver_id, melding) VALUES (?, ?, ?, ?, ?)';
-const requestColumns = 'SELECT id, navn, epost, kategori, opprettet_tid, radgiver_id AS radgiverId, melding FROM timeforesporsel';
+const insert =
+  'INSERT INTO timeforesporsel (navn, epost, kategori, radgiver_id, melding) VALUES (?, ?, ?, ?, ?)';
+const requestColumns =
+  'SELECT id, navn, epost, kategori, opprettet_tid, radgiver_id AS radgiverId, melding FROM timeforesporsel';
 const listAll = `${requestColumns} ORDER BY id DESC`;
 const listForAdvisor = `${requestColumns} WHERE radgiver_id = ? ORDER BY id DESC`;
 
@@ -26,10 +28,18 @@ export async function openDatabase({ demo, env }) {
           melding TEXT
         );
       `);
-      const columns = new Set(db.prepare('PRAGMA table_info(timeforesporsel)').all().map(({ name }) => name));
-      if (!columns.has('radgiver_id')) db.exec('ALTER TABLE timeforesporsel ADD COLUMN radgiver_id TEXT');
+      const columns = new Set(
+        db
+          .prepare('PRAGMA table_info(timeforesporsel)')
+          .all()
+          .map(({ name }) => name),
+      );
+      if (!columns.has('radgiver_id'))
+        db.exec('ALTER TABLE timeforesporsel ADD COLUMN radgiver_id TEXT');
       if (!columns.has('melding')) db.exec('ALTER TABLE timeforesporsel ADD COLUMN melding TEXT');
-      db.exec('CREATE INDEX IF NOT EXISTS timeforesporsel_radgiver_idx ON timeforesporsel (radgiver_id, id); COMMIT;');
+      db.exec(
+        'CREATE INDEX IF NOT EXISTS timeforesporsel_radgiver_idx ON timeforesporsel (radgiver_id, id); COMMIT;',
+      );
     } catch (error) {
       db.close();
       throw error;
@@ -38,8 +48,10 @@ export async function openDatabase({ demo, env }) {
     const allRequests = db.prepare(listAll);
     const advisorRequests = db.prepare(listForAdvisor);
     return {
-      create: ({ navn, epost, kategori, radgiverId, melding }) => create.run(navn, epost, kategori, radgiverId, melding),
-      list: (radgiverId) => radgiverId === null ? allRequests.all() : advisorRequests.all(radgiverId),
+      create: ({ navn, epost, kategori, radgiverId, melding }) =>
+        create.run(navn, epost, kategori, radgiverId, melding),
+      list: (radgiverId) =>
+        radgiverId === null ? allRequests.all() : advisorRequests.all(radgiverId),
       close: () => db.close(),
     };
   }
@@ -60,8 +72,10 @@ export async function openDatabase({ demo, env }) {
     throw error;
   }
   return {
-    create: ({ navn, epost, kategori, radgiverId, melding }) => pool.query(insert, [navn, epost, kategori, radgiverId, melding]),
-    list: (radgiverId) => radgiverId === null ? pool.query(listAll) : pool.query(listForAdvisor, [radgiverId]),
+    create: ({ navn, epost, kategori, radgiverId, melding }) =>
+      pool.query(insert, [navn, epost, kategori, radgiverId, melding]),
+    list: (radgiverId) =>
+      radgiverId === null ? pool.query(listAll) : pool.query(listForAdvisor, [radgiverId]),
     close: () => pool.end(),
   };
 }

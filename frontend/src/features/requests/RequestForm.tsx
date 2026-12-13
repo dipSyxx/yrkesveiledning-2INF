@@ -41,13 +41,19 @@ export function RequestForm() {
       await api('/foresporsler', post({ ...data, radgiverId: advisor?.id ?? null }));
       setSent({ recipient: advisor?.name ?? null });
       toast.success('Forespørselen er sendt', {
-        id: toastId, position: 'bottom-right', description: null, duration: 3500,
+        id: toastId,
+        position: 'bottom-right',
+        description: null,
+        duration: 3500,
       });
     } catch (error) {
       const reason = errorMessage(error);
       setError(reason);
       toast.error('Kunne ikke sende forespørselen', {
-        id: toastId, position: 'top-right', description: reason, duration: 6000,
+        id: toastId,
+        position: 'top-right',
+        description: reason,
+        duration: 6000,
       });
     } finally {
       setBusy(false);
@@ -57,18 +63,44 @@ export function RequestForm() {
   if (sent) return <RequestConfirmation recipient={sent.recipient} />;
 
   return (
-    <m.form {...entrance} custom={0.035} className="form-card" onSubmit={submit} autoComplete="off" aria-label="Forespørsel om veiledning" aria-busy={busy}>
+    <m.form
+      {...entrance}
+      custom={0.035}
+      className="form-card"
+      onSubmit={submit}
+      autoComplete="off"
+      aria-label="Forespørsel om veiledning"
+      aria-busy={busy}
+    >
       <fieldset className="fields" disabled={busy}>
         <p className="demo-note">Skoleprosjekt. Bruk fiktive opplysninger, også i meldingen.</p>
-        <AdvisorPicker advisor={advisor} invalidReasonId={unknownAdvisor ? 'unknown-advisor' : undefined} onSelect={selectAdvisor} />
-        {unknownAdvisor && <p className="error" id="unknown-advisor" role="alert">Rådgiveren i lenken finnes ikke. Velg en rådgiver eller en generell forespørsel.</p>}
-        <label>Navn<input name="navn" type="text" maxLength={nameLimit} required /></label>
-        <label>Skole-e-post<input name="epost" type="email" maxLength={emailLimit} required /></label>
+        <AdvisorPicker
+          advisor={advisor}
+          invalidReasonId={unknownAdvisor ? 'unknown-advisor' : undefined}
+          onSelect={selectAdvisor}
+        />
+        {unknownAdvisor && (
+          <p className="error" id="unknown-advisor" role="alert">
+            Rådgiveren i lenken finnes ikke. Velg en rådgiver eller en generell forespørsel.
+          </p>
+        )}
+        <label>
+          Navn
+          <input name="navn" type="text" maxLength={nameLimit} required />
+        </label>
+        <label>
+          Skole-e-post
+          <input name="epost" type="email" maxLength={emailLimit} required />
+        </label>
         <div className="field">
           <label htmlFor="request-category">Emne</label>
           <select id="request-category" name="kategori" required defaultValue="">
-            <option value="" disabled>Velg en kategori</option>
-            {categories.map((category) => <option key={category}>{category}</option>)}
+            <option value="" disabled>
+              Velg en kategori
+            </option>
+            {categories.map((category) => (
+              <option key={category}>{category}</option>
+            ))}
           </select>
         </div>
         <div className="field">
@@ -82,12 +114,22 @@ export function RequestForm() {
             onChange={(event) => setMessage(event.target.value)}
             aria-describedby="message-limit"
           />
-          <span className="field-hint" id="message-limit">{message.length} / {messageLimit} tegn</span>
+          <span className="field-hint" id="message-limit">
+            {message.length} / {messageLimit} tegn
+          </span>
         </div>
-        {error && <m.p {...entrance} className="error">{error}</m.p>}
+        {error && (
+          <m.p {...entrance} className="error">
+            {error}
+          </m.p>
+        )}
         <button className="button primary request-submit" disabled={busy || unknownAdvisor}>
           {busy ? 'Sender …' : 'Send forespørsel'}
-          {busy ? <LoaderCircle className="progress-icon" size={18} aria-hidden="true" /> : <ArrowRight size={18} aria-hidden="true" />}
+          {busy ? (
+            <LoaderCircle className="progress-icon" size={18} aria-hidden="true" />
+          ) : (
+            <ArrowRight size={18} aria-hidden="true" />
+          )}
         </button>
       </fieldset>
     </m.form>

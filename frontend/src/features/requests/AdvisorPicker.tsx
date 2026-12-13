@@ -35,7 +35,9 @@ export function AdvisorPicker({ advisor, invalidReasonId, onSelect }: AdvisorPic
 
   return (
     <div className="field">
-      <label id={`${id}-label`} htmlFor={`${id}-trigger`}>Rådgiver</label>
+      <label id={`${id}-label`} htmlFor={`${id}-trigger`}>
+        Rådgiver
+      </label>
       <button
         type="button"
         className="advisor-picker-trigger"
@@ -52,9 +54,17 @@ export function AdvisorPicker({ advisor, invalidReasonId, onSelect }: AdvisorPic
         }}
       >
         {advisor ? (
-          <img className="advisor-avatar" src={`/photos/${advisor.id}.jpg`} alt="" width="34" height="34" />
+          <img
+            className="advisor-avatar"
+            src={`/photos/${advisor.id}.jpg`}
+            alt=""
+            width="34"
+            height="34"
+          />
         ) : (
-          <span className="advisor-avatar advisor-avatar-icon"><Inbox size={19} aria-hidden="true" /></span>
+          <span className="advisor-avatar advisor-avatar-icon">
+            <Inbox size={19} aria-hidden="true" />
+          </span>
         )}
         <span id={`${id}-value`}>{value}</span>
         <ChevronsUpDown size={17} aria-hidden="true" />
@@ -66,28 +76,51 @@ export function AdvisorPicker({ advisor, invalidReasonId, onSelect }: AdvisorPic
           className="advisor-dialog"
           aria-labelledby={`${id}-title`}
           onClose={() => trigger.current?.focus({ preventScroll: true })}
-          onPointerDown={(event) => { pressedBackdrop.current = event.target === event.currentTarget; }}
+          onPointerDown={(event) => {
+            pressedBackdrop.current = event.target === event.currentTarget;
+          }}
           onClick={(event) => {
-            if (pressedBackdrop.current && event.target === event.currentTarget) event.currentTarget.close();
+            if (pressedBackdrop.current && event.target === event.currentTarget)
+              event.currentTarget.close();
           }}
         >
           <div className="advisor-dialog-heading">
             <div className="advisor-dialog-title">
               <h2 id={`${id}-title`}>Velg rådgiver</h2>
-              <button className="advisor-dialog-close" type="button" aria-label="Lukk" onClick={() => dialog.current?.close()}>
+              <button
+                className="advisor-dialog-close"
+                type="button"
+                aria-label="Lukk"
+                onClick={() => dialog.current?.close()}
+              >
                 <X size={22} aria-hidden="true" />
               </button>
             </div>
-            <AdvisorSearch id={`${id}-search`} query={query} onChange={updateQuery} inputRef={search} inDialog />
-            <p className="advisor-dialog-count" role="status">{advisorCount(matches.length)}</p>
+            <AdvisorSearch
+              id={`${id}-search`}
+              query={query}
+              onChange={updateQuery}
+              inputRef={search}
+              inDialog
+            />
+            <p className="advisor-dialog-count" role="status">
+              {advisorCount(matches.length)}
+            </p>
           </div>
           <div className="advisor-dialog-results" ref={results}>
             {matches.length === 0 ? (
-              <p className="advisor-dialog-empty">Ingen treff. Prøv en annen klasse eller et annet navn.</p>
+              <p className="advisor-dialog-empty">
+                Ingen treff. Prøv en annen klasse eller et annet navn.
+              </p>
             ) : (
               <ul className="advisor-options">
                 {matches.map((item) => (
-                  <AdvisorOption key={item.id} advisor={item} selected={advisor?.id === item.id} onSelect={select} />
+                  <AdvisorOption
+                    key={item.id}
+                    advisor={item}
+                    selected={advisor?.id === item.id}
+                    onSelect={select}
+                  />
                 ))}
               </ul>
             )}
@@ -98,7 +131,12 @@ export function AdvisorPicker({ advisor, invalidReasonId, onSelect }: AdvisorPic
                 <strong>Generell forespørsel</strong>
                 <small>Send til skolens felles innboks.</small>
               </div>
-              <button type="button" className="button primary" aria-current={generalSelected || undefined} onClick={() => select('')}>
+              <button
+                type="button"
+                className="button primary"
+                aria-current={generalSelected || undefined}
+                onClick={() => select('')}
+              >
                 Velg<span className="sr-only"> generell forespørsel</span>
                 <ArrowRight size={17} aria-hidden="true" />
               </button>

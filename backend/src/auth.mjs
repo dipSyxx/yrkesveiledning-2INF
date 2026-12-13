@@ -11,20 +11,24 @@ export async function hashPassword(password, salt = randomBytes(16).toString('he
 }
 
 export function advisorAuth({ accounts, secure }) {
-  const credentials = new Map(accounts.map(({ username, passwordHash, radgiverId }) => {
-    if (typeof passwordHash !== 'string' || !/^[a-f0-9]{32}:[a-f0-9]{128}$/.test(passwordHash)) {
-      throw new Error('Rådgiverkontoen har en ugyldig passordhash.');
-    }
-    const [salt, hash] = passwordHash.split(':');
-    return [username, { salt, expected: Buffer.from(hash, 'hex'), radgiverId }];
-  }));
+  const credentials = new Map(
+    accounts.map(({ username, passwordHash, radgiverId }) => {
+      if (typeof passwordHash !== 'string' || !/^[a-f0-9]{32}:[a-f0-9]{128}$/.test(passwordHash)) {
+        throw new Error('Rådgiverkontoen har en ugyldig passordhash.');
+      }
+      const [salt, hash] = passwordHash.split(':');
+      return [username, { salt, expected: Buffer.from(hash, 'hex'), radgiverId }];
+    }),
+  );
   const sessions = new Map();
   const defaultCredentials = credentials.get(accounts[0].username);
   const cookieOptions = { httpOnly: true, sameSite: 'strict', secure, path: '/api' };
   const digest = (token) => createHash('sha256').update(token).digest('hex');
 
   function sessionKey(req) {
-    const token = req.get('cookie')?.match(/(?:^|;\s*)veiledning_session=([a-f0-9]{64})(?:;|$)/)?.[1];
+    const token = req
+      .get('cookie')
+      ?.match(/(?:^|;\s*)veiledning_session=([a-f0-9]{64})(?:;|$)/)?.[1];
     return token ? digest(token) : undefined;
   }
 

@@ -19,7 +19,9 @@ export function RequestPage() {
           <CalendarDays size={36} aria-hidden="true" />
           <h2>Bestille en time på skolen?</h2>
           <p>Resepsjonen hjelper deg å avtale et tidspunkt med rådgiveren din.</p>
-          <a className="text-link" href={receptionPage}>Kontakt resepsjonen <ArrowUpRight size={17} aria-hidden="true" /></a>
+          <a className="text-link" href={receptionPage}>
+            Kontakt resepsjonen <ArrowUpRight size={17} aria-hidden="true" />
+          </a>
         </m.aside>
       </div>
     </section>

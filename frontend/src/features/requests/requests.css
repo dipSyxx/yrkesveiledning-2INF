@@ -1,17 +1,65 @@
-.form-layout { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 26px; align-items: start; }
+.form-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  gap: 26px;
+  align-items: start;
+}
 
-.request-submit { min-inline-size: 176px; }
-.demo-note { color: var(--ink); padding: 10px 12px; border-radius: var(--radius); background: var(--soft); font-size: .91rem; }
-.field-hint { font-size: .85rem; color: var(--muted); font-weight: 500; }
+.request-submit {
+  min-inline-size: 176px;
+}
+.demo-note {
+  color: var(--ink);
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--soft);
+  font-size: 0.91rem;
+}
+.field-hint {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 500;
+}
 
-.sidebar { padding: clamp(18px, 3vw, 26px); background: var(--soft); border-radius: 12px; }
-.sidebar > svg { display: block; color: var(--brand-dark); margin-bottom: 12px; }
-.sidebar h2, .success h2 { font: 520 1.8rem/1.1 var(--display); margin-bottom: .5rem; color: var(--hero-surface); }
-.sidebar h2 { font-size: clamp(1.8rem, 3vw, 2.7rem); max-width: 14ch; }
-.success h2 { margin-top: .7rem; }
-.sidebar p, .success p { color: var(--muted); margin-bottom: 1rem; }
-.success-icon { display: inline-flex; vertical-align: top; color: var(--brand-dark); padding: 11px; background: var(--soft); border-radius: 50%; }
+.sidebar {
+  padding: clamp(18px, 3vw, 26px);
+  background: var(--soft);
+  border-radius: 12px;
+}
+.sidebar > svg {
+  display: block;
+  color: var(--brand-dark);
+  margin-bottom: 12px;
+}
+.sidebar h2,
+.success h2 {
+  font: 520 1.8rem/1.1 var(--display);
+  margin-bottom: 0.5rem;
+  color: var(--hero-surface);
+}
+.sidebar h2 {
+  font-size: clamp(1.8rem, 3vw, 2.7rem);
+  max-width: 14ch;
+}
+.success h2 {
+  margin-top: 0.7rem;
+}
+.sidebar p,
+.success p {
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+.success-icon {
+  display: inline-flex;
+  vertical-align: top;
+  color: var(--brand-dark);
+  padding: 11px;
+  background: var(--soft);
+  border-radius: 50%;
+}
 
 @media (width < 691px) {
-  .form-layout { grid-template-columns: 1fr; }
+  .form-layout {
+    grid-template-columns: 1fr;
+  }
 }

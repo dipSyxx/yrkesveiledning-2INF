@@ -8,7 +8,9 @@ export function NotFoundPage() {
   return (
     <m.section {...entrance} className="page wrap">
       <h1>Siden finnes ikke</h1>
-      <Link className="text-link" to="/">Gå til forsiden</Link>
+      <Link className="text-link" to="/">
+        Gå til forsiden
+      </Link>
     </m.section>
   );
 }

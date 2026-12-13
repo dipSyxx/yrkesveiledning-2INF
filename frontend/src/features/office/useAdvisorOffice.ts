@@ -18,9 +18,7 @@ type OfficeState =
   | { status: 'unavailable' }
   | { status: 'ready'; inbox: Inbox };
 
-type Action =
-  | { type: 'login'; credentials: FormData }
-  | { type: 'reload' | 'logout' };
+type Action = { type: 'login'; credentials: FormData } | { type: 'reload' | 'logout' };
 
 export function useAdvisorOffice() {
   const [state, setState] = useState<OfficeState>({ status: 'loading' });
@@ -73,7 +71,9 @@ export function useAdvisorOffice() {
   }
 
   return {
-    state, action, error,
+    state,
+    action,
+    error,
     login: (credentials: FormData) => run({ type: 'login', credentials }),
     logout: () => run({ type: 'logout' }),
     reload: () => run({ type: 'reload' }),

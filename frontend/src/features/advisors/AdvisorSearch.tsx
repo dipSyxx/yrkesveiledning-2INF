@@ -9,7 +9,13 @@ type AdvisorSearchProps = {
   inDialog?: boolean;
 };
 
-export function AdvisorSearch({ id, query, onChange, inputRef, inDialog = false }: AdvisorSearchProps) {
+export function AdvisorSearch({
+  id,
+  query,
+  onChange,
+  inputRef,
+  inDialog = false,
+}: AdvisorSearchProps) {
   function clearSearch() {
     onChange('');
     inputRef.current?.focus();
