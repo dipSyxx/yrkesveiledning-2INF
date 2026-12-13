@@ -1,0 +1,15 @@
+/* The preloaded Latin faces include æ, ø and å. Keep the first painted
+   typeface if a slow connection would otherwise reflow the page mid-animation. */
+@font-face {
+  font-family: 'DM Sans Variable';
+  src: url('@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-display: optional;
+}
+
+@font-face {
+  font-family: 'Newsreader Variable';
+  src: url('@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: optional;
+}

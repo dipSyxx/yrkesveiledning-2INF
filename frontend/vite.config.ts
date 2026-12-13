@@ -5,6 +5,30 @@ export default defineConfig({
   plugins: [
     react(),
     {
+      name: 'preload-page-fonts',
+      apply: 'build',
+      transformIndexHtml(_html, { bundle }) {
+        return Object.keys(bundle ?? {})
+          .filter((file) => file.endsWith('.woff2'))
+          .map((file) => ({
+            tag: 'link',
+            attrs: { rel: 'preload', href: `/${file}`, as: 'font', type: 'font/woff2', crossorigin: true },
+            injectTo: 'head-prepend' as const,
+          }));
+      },
+    },
+    {
+      // Apache's CSP requires an external stylesheet instead of Sonner's inline style tag.
+      name: 'sonner-external-styles',
+      apply: 'build',
+      transform(code, id) {
+        if (!id.endsWith('/sonner/dist/index.mjs')) return;
+        const css = /^__insertCSS\(.*\);?$/m;
+        if (!css.test(code)) this.error('Check Sonner CSS injection before updating the production build.');
+        return code.replace(css, "import 'sonner/dist/styles.css';");
+      },
+    },
+    {
       name: 'welcome-page',
       configureServer(server) {
         server.middlewares.use((req, _res, next) => {

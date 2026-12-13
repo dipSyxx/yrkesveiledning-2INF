@@ -1,4 +1,6 @@
+@import './fonts.css';
 @import './base.css';
+@import './notifications.css';
 @import '../layout/layout.css';
 @import './pages.css';
 @import '../features/advisors/advisors.css';

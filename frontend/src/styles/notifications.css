@@ -1,0 +1,31 @@
+[data-sonner-toaster][data-sonner-theme].notifications {
+  font-family: inherit;
+  --success-bg: #effaf4;
+  --success-border: #a6d8c3;
+  --success-text: var(--brand-dark);
+  --error-bg: #fff1ed;
+  --error-border: #edb4a7;
+  --error-text: #8c241c;
+}
+
+.notifications [data-sonner-toast][data-styled='true'] {
+  font-size: .94rem;
+  border-radius: var(--radius);
+  gap: 10px;
+  padding: 14px 48px 14px 16px;
+  box-shadow: 0 6px 22px rgb(0 35 30 / .12);
+}
+
+.notifications [data-sonner-toast] [data-title] { font-weight: 700; }
+
+.notifications [data-sonner-toast][data-styled='true'] [data-close-button] {
+  inset: 50% 6px auto auto;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  color: inherit;
+}
+
+.notifications [data-close-button] svg { width: 18px; height: 18px; }

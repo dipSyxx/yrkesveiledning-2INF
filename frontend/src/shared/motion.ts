@@ -3,11 +3,11 @@ import { useReducedMotion, type Variants } from 'motion/react';
 export const easing = [0.25, 0.5, 0.4, 1] as const;
 
 const rise: Variants = {
-  before: { opacity: 0.76, y: 8 },
+  before: { opacity: 0.55, transform: 'translateY(10px)' },
   shown: (delay = 0) => ({
     opacity: 1,
-    y: 0,
-    transition: { duration: 0.34, ease: easing, delay },
+    transform: 'translateY(0px)',
+    transition: { duration: 0.5, ease: [0.32, 0.12, 0.2, 1], delay },
   }),
 };
 

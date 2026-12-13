@@ -1,5 +1,6 @@
 import { useEffectEvent, useLayoutEffect } from 'react';
 import { Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
+import { Toaster } from 'sonner';
 import { SiteFooter } from '../layout/SiteFooter';
 import { SiteHeader } from '../layout/SiteHeader';
 import { AdvisorOfficePage } from '../pages/AdvisorOfficePage';
@@ -45,6 +46,16 @@ export function App() {
         </Routes>
       </main>
       <SiteFooter />
+      <Toaster
+        className="notifications"
+        containerAriaLabel="Varsler"
+        position="bottom-right"
+        offset={{ top: 'calc(var(--header-height) + 16px)' }}
+        mobileOffset={{ top: 'calc(var(--header-height) + 12px)' }}
+        closeButton
+        richColors
+        toastOptions={{ closeButtonAriaLabel: 'Lukk varsel' }}
+      />
     </>
   );
 }

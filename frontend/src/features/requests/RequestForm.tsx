@@ -2,6 +2,7 @@ import { ArrowRight, LoaderCircle } from 'lucide-react';
 import * as m from 'motion/react-m';
 import { useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { toast } from 'sonner';
 import rules from '../../../../shared/requestRules.json';
 import { api, errorMessage, post } from '../../shared/api';
 import { useEntrances } from '../../shared/motion';
@@ -10,6 +11,7 @@ import { AdvisorPicker } from './AdvisorPicker';
 import { RequestConfirmation } from './RequestConfirmation';
 
 const { categories, nameLimit, emailLimit, messageLimit } = rules;
+const toastId = 'guidance-request';
 
 export function RequestForm() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -38,8 +40,15 @@ export function RequestForm() {
     try {
       await api('/foresporsler', post({ ...data, radgiverId: advisor?.id ?? null }));
       setSent({ recipient: advisor?.name ?? null });
+      toast.success('Forespørselen er sendt', {
+        id: toastId, position: 'bottom-right', description: null, duration: 3500,
+      });
     } catch (error) {
-      setError(errorMessage(error));
+      const reason = errorMessage(error);
+      setError(reason);
+      toast.error('Kunne ikke sende forespørselen', {
+        id: toastId, position: 'top-right', description: reason, duration: 6000,
+      });
     } finally {
       setBusy(false);
     }
@@ -75,7 +84,7 @@ export function RequestForm() {
           />
           <span className="field-hint" id="message-limit">{message.length} / {messageLimit} tegn</span>
         </div>
-        {error && <m.p {...entrance} className="error" role="alert">{error}</m.p>}
+        {error && <m.p {...entrance} className="error">{error}</m.p>}
         <button className="button primary request-submit" disabled={busy || unknownAdvisor}>
           {busy ? 'Sender …' : 'Send forespørsel'}
           {busy ? <LoaderCircle className="progress-icon" size={18} aria-hidden="true" /> : <ArrowRight size={18} aria-hidden="true" />}
