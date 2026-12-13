@@ -8,7 +8,7 @@ import { useEntrances } from '../shared/motion';
 
 export function AdvisorOfficePage() {
   const { entrance } = useEntrances();
-  const { state, action, error, login, logout, reload } = useAdvisorOffice();
+  const { state, action, error, login, logout, reload, change } = useAdvisorOffice();
   const busy = action !== null;
 
   return (
@@ -65,7 +65,7 @@ export function AdvisorOfficePage() {
               {error}
             </m.p>
           )}
-          <RequestList inbox={state.inbox} />
+          <RequestList inbox={state.inbox} busy={busy} onChange={change} />
         </>
       )}
     </section>

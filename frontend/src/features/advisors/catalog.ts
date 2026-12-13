@@ -1,5 +1,7 @@
 import advisors from '../../../../shared/advisors.json';
 
+export { advisors };
+
 const advisorsById = new Map(advisors.map((advisor) => [advisor.id, advisor]));
 
 export function getAdvisor(id: string) {

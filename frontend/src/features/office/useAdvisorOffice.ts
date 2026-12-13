@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, ApiError, errorMessage, post } from '../../shared/api';
 
-type RequestRow = {
+export type RequestRow = {
+  versjon: string;
+  status: string;
   id: number;
   navn: string;
   epost: string;
@@ -11,6 +13,9 @@ type RequestRow = {
   melding: string | null;
 };
 export type Inbox = { radgiverId: string | null; requests: RequestRow[] };
+
+type Mutation = { type: 'edit'; fields: FormData } | { type: 'delete' };
+export type Change = (row: RequestRow, mutation: Mutation) => Promise<boolean>;
 
 type OfficeState =
   | { status: 'loading' }
@@ -22,7 +27,7 @@ type Action = { type: 'login'; credentials: FormData } | { type: 'reload' | 'log
 
 export function useAdvisorOffice() {
   const [state, setState] = useState<OfficeState>({ status: 'loading' });
-  const [action, setAction] = useState<Action['type'] | null>(null);
+  const [action, setAction] = useState<Action['type'] | 'change' | null>(null);
   const [error, setError] = useState('');
   const controller = useRef<AbortController | null>(null);
 
@@ -70,7 +75,42 @@ export function useAdvisorOffice() {
     }
   }
 
+  async function change(row: RequestRow, mutation: Mutation) {
+    const signal = controller.current?.signal;
+    if (!signal || signal.aborted || action) return false;
+    setAction('change');
+    setError('');
+    try {
+      const fields = mutation.type === 'edit' ? mutation.fields : null;
+      const payload = fields
+        ? {
+            ...Object.fromEntries(fields),
+            radgiverId: fields.has('radgiverId')
+              ? fields.get('radgiverId') || null
+              : row.radgiverId,
+            versjon: row.versjon,
+          }
+        : { versjon: row.versjon };
+      await api(`/foresporsler/${row.id}`, { ...post(payload), method: fields ? 'PUT' : 'DELETE' });
+      if (signal.aborted) return false;
+      await refresh(signal);
+      return !signal.aborted;
+    } catch (error) {
+      if (signal.aborted) return false;
+      if (error instanceof ApiError && error.status === 401) {
+        setState({ status: 'login' });
+        setError('Økten er utløpt. Logg inn på nytt.');
+        return false;
+      } else {
+        throw error;
+      }
+    } finally {
+      if (!signal.aborted) setAction(null);
+    }
+  }
+
   return {
+    change,
     state,
     action,
     error,

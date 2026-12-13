@@ -1,6 +1,6 @@
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
-import { parseRequest } from './requests.mjs';
+import { parseRequest, parseTarget, parseUpdate } from './requests.mjs';
 
 function limiter(limit, message, skipSuccessfulRequests = false) {
   return rateLimit({
@@ -21,7 +21,7 @@ export function createApp({ auth, db, origin }) {
   app.use('/api', (req, res, next) => {
     res.set('Cache-Control', 'no-store');
     res.set('X-Content-Type-Options', 'nosniff');
-    if (req.method === 'POST') {
+    if (['POST', 'PUT', 'DELETE'].includes(req.method)) {
       const requestOrigin = req.get('origin');
       if (requestOrigin && requestOrigin !== origin) {
         return res.status(403).json({ error: 'Forespørselen ble avvist.' });
@@ -52,6 +52,30 @@ export function createApp({ auth, db, origin }) {
     const { radgiverId } = res.locals;
     res.json({ radgiverId, requests: await db.list(radgiverId) });
   });
+  function requireTarget(req, res, next) {
+    const target = parseTarget(req.params.id, req.body?.versjon, res.locals.radgiverId);
+    if (!target) return res.status(400).json({ error: 'Ugyldig ID eller versjon.' });
+    res.locals.target = target;
+    next();
+  }
+
+  function writeResult(res, changed) {
+    if (changed === 1) return res.sendStatus(204);
+    return res.status(409).json({
+      error: 'Forespørselen er endret eller ikke lenger tilgjengelig. Lukk og oppdater innboksen.',
+    });
+  }
+
+  app
+    .route('/api/foresporsler/:id')
+    .put(auth.requireSession, requireTarget, async (req, res) => {
+      const result = parseUpdate(req.body, res.locals.radgiverId);
+      if (result.error) return res.status(422).json({ error: result.error });
+      writeResult(res, await db.update(res.locals.target, result.value));
+    })
+    .delete(auth.requireSession, requireTarget, async (_req, res) => {
+      writeResult(res, await db.remove(res.locals.target));
+    });
   app.post(
     '/api/auth/login',
     limiter(10, 'For mange innloggingsforsøk. Prøv igjen om 15 minutter.', true),

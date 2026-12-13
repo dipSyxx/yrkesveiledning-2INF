@@ -1,2 +1,2 @@
-// Set to the VM's address when deploying to a DNS name.
-window.VEILEDNING_VM_IP = '';
+window.VEILEDNING_VM_IP =
+  window.location.hostname === 'yrkesveiledning-yurii.katta-it.no' ? '172.16.2.244' : '';

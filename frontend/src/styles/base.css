@@ -86,7 +86,7 @@ button:disabled {
   color: var(--ink);
 }
 
-:root:has(:is(.advisor-dialog, .mobile-menu-dialog)[open]) {
+:root:has(:is(.advisor-dialog, .mobile-menu-dialog, .request-dialog)[open]) {
   overflow: hidden;
 }
 
@@ -246,4 +246,21 @@ fieldset.fields {
   .page {
     padding-block: 35px;
   }
+}
+
+.office-filters label,
+.resource-tools label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.office-count button,
+.reset-resources {
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--brand-dark);
+  font-weight: 650;
+  min-height: 44px;
 }

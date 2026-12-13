@@ -9,3 +9,6 @@ dist/
 *.sqlite3
 *.sqlite3-*
 *.log
+
+# Local school submission, including screenshots and infrastructure details
+/innlevering/

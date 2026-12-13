@@ -44,8 +44,8 @@
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 20px;
+  flex-wrap: wrap;
+  gap: 6px 14px;
 }
 .inbox-request time,
 .inbox-meta {
@@ -56,4 +56,109 @@
   max-width: 72ch;
   margin-top: 8px;
   white-space: pre-wrap;
+}
+
+.office-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 14px;
+  padding: 18px;
+  background: var(--soft);
+  border-radius: var(--radius);
+}
+.office-count,
+.request-heading,
+.request-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.office-count {
+  min-height: 52px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.inbox-request-heading time {
+  margin-left: auto;
+}
+.status-badge {
+  background: #e1eef6;
+  color: #214c65;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+.status-badge[data-status='Under behandling'] {
+  background: #fff0ca;
+  color: #6d4600;
+}
+.status-badge[data-status='Fullført'] {
+  background: var(--soft);
+  color: var(--brand-dark);
+}
+.inbox-request .request-actions {
+  margin-top: 12px;
+}
+.remove {
+  background: none;
+  color: #982e23;
+}
+.remove:hover:not(:disabled) {
+  background: #fff1ed;
+}
+.danger {
+  background: #93281e;
+  color: white;
+}
+.danger:hover:not(:disabled) {
+  background: #731e16;
+}
+.request-dialog {
+  max-width: calc(100% - 28px);
+  width: 530px;
+  max-height: calc(100dvh - 32px);
+  border: none;
+  border-radius: 14px;
+  padding: clamp(16px, 4vw, 26px);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.request-dialog::backdrop {
+  background: rgb(0 35 30 / 0.5);
+}
+.request-heading {
+  justify-content: space-between;
+  flex-wrap: nowrap;
+}
+.request-heading h2 {
+  font: 600 1.75rem/1.1 var(--display);
+  color: var(--brand-dark);
+}
+.request-heading button {
+  padding: 10px;
+  min-width: 44px;
+}
+.request-dialog .request-actions {
+  justify-content: flex-end;
+}
+@media (max-width: 540px) {
+  .office-filters {
+    padding: 12px;
+    gap: 10px;
+  }
+  .office-filters label:first-child,
+  .office-filters label:nth-child(4):last-child {
+    grid-column: 1/-1;
+  }
+  .inbox-request-heading time {
+    margin-left: 0;
+  }
+}
+@media (max-width: 480px) {
+  .office-filters {
+    grid-template-columns: 1fr;
+  }
 }

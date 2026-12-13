@@ -1,5 +1,6 @@
 {
   "categories": ["Utdanningsvalg", "Yrkesvalg", "Søknad og frister", "Annet"],
+  "statuses": ["Ny", "Under behandling", "Fullført"],
   "nameLimit": 100,
   "emailLimit": 254,
   "messageLimit": 500
