@@ -20,12 +20,22 @@ npm run build
 
 | Mappe | Innhold |
 |---|---|
-| `frontend/src` | React-sider, TypeScript og CSS |
+| `frontend/src/main.tsx` og `app/` | Oppstart av React, ruter, sidetitler og navigering til ankerlenker |
+| `frontend/src/layout` | Topptekst, navigasjon, mobilmeny og bunntekst |
+| `frontend/src/pages` | Én side per rute, inkludert feilsiden |
+| `frontend/src/features/advisors` | Rådgiverkatalog, søk, kort og kontaktinformasjon |
+| `frontend/src/features/requests` | Skjema, valg av rådgiver og bekreftelse |
+| `frontend/src/features/office` | Innlogging, øktstatus og liste over forespørsler |
+| `frontend/src/shared` | API-klient, animasjoner og lenker til skolen |
+| `frontend/src/styles` | Felles stiler og import av CSS fra de enkelte mappene |
 | `frontend/public/brand` | Skolens logo og felles profilfarger |
 | `frontend/public/photos` | Portretter fra skolens rådgivningsside |
 | `frontend/public/velkommen` | Den statiske velkomstsiden |
-| `backend/src` | Express, økter for rådgivere og tilgang til databasen |
+| `backend/src/server.mjs` og `app.mjs` | Oppstart og avslutning av serveren, Express-ruter og feilbehandling |
+| `backend/src/accounts.mjs` og `auth.mjs` | Innlasting av kontoer, innlogging og økter |
+| `backend/src/requests.mjs` og `database.mjs` | Validering av forespørsler og lagring i SQLite eller MariaDB |
 | `shared/advisors.json` | Felles rådgiverkatalog for frontend og API |
+| `shared/requestRules.json` | Kategorier og lengdegrenser som brukes av både skjemaet og API-et |
 | `database` | MariaDB-skjema og migrering |
 | `deploy` | Konfigurasjon for Apache og systemd |
 

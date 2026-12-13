@@ -1,5 +1,5 @@
 import { Mail, Phone } from 'lucide-react';
-import type { Advisor } from './content';
+import type { Advisor } from './catalog';
 
 export function AdvisorContacts({ advisor, showEmailAddress = false }: { advisor: Advisor; showEmailAddress?: boolean }) {
   return (

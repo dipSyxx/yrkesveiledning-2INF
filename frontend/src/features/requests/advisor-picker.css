@@ -1,0 +1,121 @@
+.advisor-picker-trigger {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 7px 12px;
+  border: 1px solid #748881;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 650;
+  text-align: start;
+}
+.advisor-picker-trigger:hover:not(:disabled) { border-color: var(--brand-dark); background: var(--soft); }
+.advisor-picker-trigger > svg { color: var(--brand-dark); }
+.advisor-picker-trigger[aria-invalid="true"] { border-color: #8c241c; }
+.advisor-avatar {
+  display: block;
+  object-fit: cover;
+  object-position: center 35%;
+  border-radius: 7px;
+  background: var(--canvas);
+}
+.advisor-avatar-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  background: var(--soft);
+  color: var(--brand-dark);
+}
+
+.advisor-dialog {
+  --dialog-gutter: clamp(14px, 3vw, 26px);
+  width: min(690px, calc(100% - 40px));
+  max-inline-size: none;
+  max-block-size: min(780px, calc(100dvh - 44px));
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 18px 60px rgb(0 35 30 / .19);
+}
+.advisor-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.advisor-dialog::backdrop { background: rgb(0 35 32 / .52); }
+.advisor-dialog-heading { padding: 18px var(--dialog-gutter) 8px; }
+.advisor-dialog-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.advisor-dialog-title h2 { color: var(--hero-surface); font: 560 clamp(2rem, 4.5vw, 2.65rem)/1 var(--display); }
+.advisor-dialog-close {
+  display: grid;
+  height: 44px;
+  width: 44px;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--brand-dark);
+}
+.advisor-dialog-close:hover { background: var(--soft); }
+.advisor-dialog-count { margin-top: 8px; color: var(--muted); font-size: .88rem; }
+.advisor-dialog-results { overflow-y: auto; overscroll-behavior: contain; padding: 4px var(--dialog-gutter) 12px; }
+.advisor-dialog-empty { padding: 18px 0; color: var(--muted); }
+.advisor-options { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.advisor-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.advisor-option[data-selected] { border-color: color-mix(in srgb, var(--brand-dark) 42%, var(--line)); background: var(--page-surface); }
+.advisor-option-info h3 { color: var(--hero-surface); font-size: 1.02rem; line-height: 1.3; }
+.advisor-option-info p { margin-top: 3px; color: var(--muted); font-size: .88rem; }
+.advisor-option-info details { margin-top: 4px; font-size: .88rem; }
+.advisor-option-info summary { padding-block: 4px; color: var(--brand-dark); cursor: pointer; }
+.advisor-option-info .advisor-links { flex-direction: row; flex-wrap: wrap; gap: 1px 15px; margin-top: 6px; }
+.advisor-option-info .advisor-links a { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.advisor-option-action { min-width: 82px; }
+.advisor-option-action[aria-current] { background: var(--soft); }
+.advisor-dialog-footer { padding: 10px var(--dialog-gutter); border-top: 1px solid var(--line); }
+.advisor-general {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--brand-dark);
+  text-align: start;
+}
+.advisor-general[data-selected] { background: var(--page-surface); }
+.advisor-general small { display: block; margin-top: 2px; color: var(--muted); font-size: .84rem; }
+
+@media (max-width: 540px) {
+  .advisor-dialog {
+    inset: auto 0 0;
+    width: 100%;
+    max-block-size: calc(100dvh - 20px);
+    margin: 0;
+    border-radius: 16px 16px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .advisor-option { gap: 8px 10px; }
+  .advisor-option-action { grid-column: 2; justify-self: start; }
+}
